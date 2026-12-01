@@ -45,8 +45,12 @@ class Week7PlanTest(unittest.TestCase):
                     self.assertIn("Chưa triển khai", text)
                 self.assertIn("WEEK_7_COLAB_SETUP.md", text)
 
-    def test_backlog_totals_and_addendum_preserve_original_estimates(self):
-        files = list(TASKS.glob("*-[0-9][0-9].md"))
+    def test_eight_week_backlog_and_colab_addendum_preserve_original_estimates(self):
+        # This historical plan excludes later work such as the week-11 EVAL addendum.
+        files = [
+            path for path in TASKS.glob("*-[0-9][0-9].md")
+            if 1 <= int(field(path.stem, "week")) <= 8
+        ]
         self.assertEqual(81, len(files))
         hours = sum(int(field(path.stem, "effort_hours")) for path in files)
         self.assertEqual(416, hours)
