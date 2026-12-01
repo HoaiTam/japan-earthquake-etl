@@ -22,6 +22,8 @@ và `make check` để phát hiện trạng thái bị lệch khi tích hợp c�
 
 ## Tổng quan
 
+**01/12 — Tuần cuối:** HoaiTam nhận [5 task đánh giá](#đánh-giá-tuần-cuối), 15h trong 5 ngày. Cả 5 ở Backlog; toàn danh mục có 79 Done, 1 In Progress và 6 Backlog.
+
 **25/11 — MLQ-01 Done:** [Receipt E2E](../../evidence/MLQ-01_E2E_20261125.json)
 `PASSED` với 4 trace REPRODUCTION và 1 EXTENSION WINDOW; checksum lỗi không
 tạo CANDIDATE, rerun Adaptive giữ nguyên snapshot/count. [DEMO-01](./DEMO-01.md)
@@ -35,7 +37,7 @@ nguyên sau [rerun MLI-03](../../evidence/MLI-03_ADAPTIVE_REPRODUCTION_20261124.
 **17/11 — DAT-03 Done:** đã đối chiếu catalog288tháng, Gold Published/rerun,
 hai official collections EXPORTED và receipt thật cùng kitv4 trên ba máy.
 [Đối chiếu acceptance](../../evidence/DAT-03_FINAL_ACCEPTANCE_20261116.md).
-Hiện 79/81 Done, 0 Needs Update, 1 Backlog, 1 In Progress sau nghiệm thu
+Trước khi thêm kế hoạch tuần cuối: 79/81 Done, 0 Needs Update, 1 Backlog, 1 In Progress sau nghiệm thu
 [EXP-02](../../evidence/EXP-02_OFFICIAL_REPRODUCTION.md),
 [EXP-03](../../evidence/EXP-03_OFFICIAL_REPRODUCTION.md) và
 [EXP-04](../../evidence/EXP-04_OFFICIAL_REPRODUCTION.md) và
@@ -202,13 +204,13 @@ tiếp từ2008-12, tối đa18tháng; không cộng tháng active. Vẫn In Pro
 full catalog/export/receipts ba máy.
 [Evidence mới](../../evidence/DAT-03_CATALOG_RECOVERY_20261027.md).
 
-- Tổng số task: **81**.
+- Tổng số task: **86**.
 - Foundation: **9 task `Done`**, FND-01 đã nghiệm thu runtime của lifecycle mới ngày 2026-10-15.
 - Tại mốc lập kế hoạch 12/11, **5** task `Needs Update`: EXP-02/03/04, MLI-04, SEC-01; DAT-03 khi đó còn In Progress. EXP-01 cloud harness tuần7 đã Done, không thay security/session audit.
-- Core: **73 task**.
+- Core: **78 task**.
 - Stretch: **8 task**.
-- Tổng effort task: **416 giờ**; baseline 364h + ORC-06/07 16h + DAT-02 6h + DAT-03 16h + COL-01..04 14h.
-  Trong đó 12h data-readiness trước tuần 3, còn 390h task trong 8 tuần.
+- Tổng effort task: **431 giờ**; 416h trước tuần cuối (364 + 16 + 6 + 16 + 14), cộng 15h EVAL-01..05.
+  Phân bổ: 12h data-readiness trước tuần 3, 404h trong lịch 8 tuần và 15h đánh giá tuần cuối.
   Capacity tăng tốc là đề xuất, không phải khả năng thực tế đã xác nhận.
 
 Phân công lịch sử: [Kế hoạch tuần 5](../WEEK_5_PARALLEL_PLAN.md),
@@ -423,6 +425,18 @@ và portable integration/full catalog/official export đã qua actual acceptance
 | [COL-02](./COL-02.md) - Sweep tham số baseline giới hạn trên pilot | 7 | Bounded baseline parameter sweep | Core | P1 | 4h | Done |
 | [COL-03](./COL-03.md) - Metrics và trực quan hóa baseline pilot | 7 | Pilot baseline metrics and plots | Core | P1 | 4h | Done |
 | [COL-04](./COL-04.md) - Kiểm thử biên, multi-sequence và rerun adaptive | 7 | Adaptive edge-case regression | Core | P1 | 3h | Done |
+
+### Đánh giá tuần cuối
+
+HoaiTam thực hiện theo thứ tự ngày 1–5. Đây là phần tổng hợp và đo bổ sung, không mở lại các task EXP đã nghiệm thu.
+
+| Task | Tuần | Workstream | Scope | Priority | Effort | Trạng thái |
+|---|---:|---|---|---|---:|---|
+| [EVAL-01](./EVAL-01.md) - Chốt bảng dữ liệu và kiểm tra nhãn tham chiếu | 11 | Dataset & labels | Core | P1 | 2h | Backlog |
+| [EVAL-02](./EVAL-02.md) - So sánh bốn phương pháp trên hai tập chính thức | 11 | Model comparison | Core | P1 | 3h | Backlog |
+| [EVAL-03](./EVAL-03.md) - Đối chiếu kết quả với Chu & Beroza (2022) | 11 | Paper comparison | Core | P1 | 3h | Backlog |
+| [EVAL-04](./EVAL-04.md) - Trực quan hóa cụm và kết quả ngoài kỳ | 11 | Experiment figures | Core | P1 | 3h | Backlog |
+| [EVAL-05](./EVAL-05.md) - Chốt ma trận nhầm lẫn, F1 và phần đo bổ sung | 11 | Final measurements | Core | P1 | 4h | Backlog |
 
 ## I - ML Integration
 
