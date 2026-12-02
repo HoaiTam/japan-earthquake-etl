@@ -1,8 +1,8 @@
 # EVAL-04 — Trực quan hóa cụm và kết quả ngoài kỳ
 
-Ba hình được tạo từ artifact chính thức đã lưu, **không fit lại mô hình**.
-Hai hình phân cụm cùng lấy từ REPRODUCTION; biểu đồ thời kỳ dùng số đếm của
-[EVAL-02](EVAL-02_OFFICIAL_METHOD_COMPARISON.md).
+Các hình được tạo từ artifact chính thức đã lưu, **không fit lại mô hình**.
+Có hai góc nhìn cho cùng hai cửa sổ REPRODUCTION; biểu đồ thời kỳ dùng số
+đếm của [EVAL-02](EVAL-02_OFFICIAL_METHOD_COMPARISON.md).
 
 ## Hai cửa sổ REPRODUCTION
 
@@ -20,15 +20,34 @@ không đại diện cho phân phối thành công của cả tập.
 | Điển hình — `evt_f16a9668a53933669856d7b3599e3a18` | 52 POST | 14 POST | 11 POST | 34 POST |
 | Khó — `evt_af2e0859ff6cbf7d2e008b875a2d0850` | 57 POST | Thất bại | 54 POST | Thất bại |
 
-![Cửa sổ điển hình: cùng 58 ứng viên, bốn phương pháp có số POST khác nhau](images/eval-04/typical-window.svg)
+### Góc nhìn theo tọa độ — dùng trên slide chính
 
-![Cửa sổ khó: DBSCAN và HDBSCAN Adaptive gán nhiễu cho trận chính](images/eval-04/difficult-window.svg)
+![Điển hình: bốn phương pháp trên cùng 58 điểm theo dx và dy, trận chính ở gốc](images/eval-04/typical-window-spatial.svg)
 
-Mỗi ô vẽ **toàn bộ cùng tập ứng viên**, không lấy mẫu. Trục X là
-`delta_time_hours / 24` (ngày), trục Y là `hypot(dx_km, dy_km)` (km ngang).
-Bốn ô trong một hình dùng cùng thang; hai cửa sổ khác nhau có thang khác.
-Hình chiếu không biểu diễn hết feature 4-D dùng để fit; các điểm có thể trùng
-vị trí khi chiếu. Hình thoi luôn chỉ trận chính, kể cả khi thuật toán gán
+**Nếu chỉ có một slide:** dùng hình điển hình 2×2 để đối chiếu trực tiếp
+bốn phương pháp trên cùng dữ liệu. Đưa [ca khó theo tọa độ](images/eval-04/difficult-window-spatial.svg)
+vào slide bổ sung nếu muốn giải thích trường hợp trận chính bị gán nhiễu.
+
+Trục X là `dx_km` (âm về Tây, dương về Đông), trục Y là `dy_km` (âm về Nam,
+dương về Bắc). Hai trục cùng tỷ lệ km, có giới hạn đối xứng và dùng chung
+cho bốn ô của mỗi cửa sổ. Trận chính ở **(0, 0)**, giao hai đường đứt nét.
+Không bỏ điểm âm hoặc điểm trước trận chính.
+
+### Góc nhìn theo thời gian — phụ lục nếu cần
+
+[Điển hình theo thời gian](images/eval-04/typical-window.svg) ·
+[Ca khó theo thời gian](images/eval-04/difficult-window.svg)
+
+Trục X là `delta_time_hours / 24` (ngày, âm là trước trận chính), trục Y
+là `hypot(dx_km, dy_km)` (khoảng cách ngang, luôn không âm). Dùng góc nhìn
+này khi cần trả lời **sự kiện xuất hiện lúc nào**; không phải phần bắt buộc
+trước hay sau hình tọa độ.
+
+Mỗi ô vẽ **toàn bộ cùng tập ứng viên**, không lấy mẫu. Bốn ô trong một hình
+dùng cùng thang; hai cửa sổ khác nhau có thang khác. Đây là hai hình chiếu
+của **cùng kết quả**, không phải hai lần phân cụm theo vị trí rồi theo thời
+gian. Hình chiếu không biểu diễn hết feature 4-D dùng để fit; các điểm có
+thể trùng vị trí khi chiếu. Hình thoi luôn chỉ trận chính, kể cả khi thuật toán gán
 nhiễu cho nó. Chấm đặc chỉ dòng `POST` thuộc chuỗi, dấu × chỉ `is_noise`,
 vòng tròn rỗng là các điểm còn lại (có thể gồm PRE hoặc điểm ngoài chuỗi).
 Ô thất bại vẫn hiện điểm và lý do `EXP_MAINSHOCK_CLASSIFIED_AS_NOISE`;
@@ -81,6 +100,7 @@ python3 -B scripts/plot-eval04.py \
 [Script](../../scripts/plot-eval04.py) kiểm SHA ZIP và handoff, pin
 `_SUCCESS.json` từ EXP-04, checksum hai Parquet mỗi run và set ID ứng viên
 của mỗi ô. Script đối soát count POST, trạng thái và lý do thất bại với
-EXP-04; kiểm freeze pin trước khi vẽ biểu đồ. Không ghi vào nguồn, không
+EXP-04; kiểm freeze pin trước khi vẽ biểu đồ. Lệnh tạo năm SVG: hai hình
+tọa độ, hai hình thời gian và biểu đồ thời kỳ. Không ghi vào nguồn, không
 commit ZIP hoặc Parquet. Nếu không còn các bundle đúng pin, không tái tạo
 nhãn từ biểu đồ tổng hợp.

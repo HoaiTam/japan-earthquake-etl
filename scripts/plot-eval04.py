@@ -175,26 +175,43 @@ def svg(width, height, title, pieces):
     ])
 
 
-def scatter(title, mid, features, panels):
-    points = {cid: (r["delta_time_hours"] / 24, math.hypot(r["dx_km"], r["dy_km"])) for cid, r in features.items()}
+def scatter(title, mid, features, panels, *, spatial=False):
+    if spatial:
+        points = {cid: (r["dx_km"], r["dy_km"]) for cid, r in features.items()}
+    else:
+        points = {cid: (r["delta_time_hours"] / 24, math.hypot(r["dx_km"], r["dy_km"]))
+                  for cid, r in features.items()}
     require(all(math.isfinite(v) for p in points.values() for v in p) and points[mid] == (0, 0),
             f"Invalid relative coordinates: {mid}")
-    xt = ticks(min(p[0] for p in points.values()), max(p[0] for p in points.values()))
-    yt = ticks(0, max(p[1] for p in points.values()))
-    xp = (xt[-1] - xt[0]) * .035
-    yp = yt[-1] * .05
+    if spatial:
+        # Shared symmetric limits and a square drawing area: a km has the same
+        # length in either direction and (0, 0) stays at the center of every pane.
+        bound = max(1.0, max(abs(v) for p in points.values() for v in p))
+        xt = yt = ticks(-bound, bound)
+        xp = yp = (xt[-1] - xt[0]) * .035
+        xlabel, ylabel = "dx (km) • Tây (−) / Đông (+)", "dy (km) • Nam (−) / Bắc (+)"
+    else:
+        xt = ticks(min(p[0] for p in points.values()), max(p[0] for p in points.values()))
+        yt = ticks(0, max(p[1] for p in points.values()))
+        xp = (xt[-1] - xt[0]) * .035
+        yp = yt[-1] * .05
+        xlabel, ylabel = "Thời gian so với trận chính (ngày)", "Khoảng cách ngang (km)"
     out = [text(36, 46, title, 29, "#142238", bold=True),
            text(36, 74, f"REPRODUCTION • {len(points)} ứng viên/ô • {mid}", 13, "#52627a")]
     for i, (name, (label, _)) in enumerate(ALGORITHMS.items()):
         summary, groups = panels[name]
-        ox, oy = 38 + (i % 2) * 502, 108 + (i // 2) * 258
-        left, top, width, height = ox + 47, oy + 57, 397, 165
+        if spatial:
+            ox, oy = 158 + (i % 2) * 434, 100 + (i // 2) * 302
+            left, top, width, height = ox, oy + 55, 218, 218
+        else:
+            ox, oy = 38 + (i % 2) * 502, 108 + (i // 2) * 258
+            left, top, width, height = ox + 47, oy + 57, 397, 165
 
         def px(v):
             return left + (v - xt[0] + xp) * width / (xt[-1] - xt[0] + 2*xp)
 
         def py(v):
-            return top + height - (v + yp) * height / (yt[-1] + 2*yp)
+            return top + height - (v - yt[0] + yp) * height / (yt[-1] - yt[0] + 2*yp)
 
         failed = summary["window_result_status"] == "FAILED"
         reason = summary["failure_reason_code"]
@@ -211,16 +228,20 @@ def scatter(title, mid, features, panels):
             out += [line(left, py(v), left+width, py(v)),
                     text(left-8, round(py(v)+4, 2), f"{v:g}", 12, anchor="end")]
         out.append(line(px(0), top, px(0), top+height, "#94a3b8", dashed=True))
+        if spatial:
+            out.append(line(left, py(0), left+width, py(0), "#94a3b8", dashed=True))
         for group in ("other", "noise", "post", "main"):
             for cid, p in sorted(points.items()):
                 if groups[cid] == group:
                     out.append(mark(group, px(p[0]), py(p[1])))
-    out += [text(540, 643, "Thời gian so với trận chính (ngày)", 15, anchor="middle"),
-            f'<g transform="rotate(-90 19 361)">{text(19,361,"Khoảng cách ngang (km)",15,anchor="middle")}</g>']
+    x_label_y, y_label_x, y_label_y, legend_y = (723, 92, 415, 762) if spatial else (643, 19, 361, 686)
+    out += [text(520 if spatial else 540, x_label_y, xlabel, 15, anchor="middle"),
+            f'<g transform="rotate(-90 {y_label_x} {y_label_y})">'
+            f'{text(y_label_x, y_label_y, ylabel, 15, anchor="middle")}</g>']
     for x, group, label in [(80, "main", "Trận chính"), (264, "post", "Ứng viên dư chấn (POST)"),
                             (541, "noise", "Điểm bị gán nhiễu"), (763, "other", "Điểm khác, gồm PRE")]:
-        out += [mark(group, x, 686), text(x+16, 691, label, 14)]
-    return svg(1040, 716, title, out)
+        out += [mark(group, x, legend_y), text(x+16, legend_y+5, label, 14)]
+    return svg(1040, 792 if spatial else 716, title, out)
 
 
 def comparison(repro, ext):
@@ -272,6 +293,10 @@ def main():
     features = get_features(args.team_zip, repro["dataset"], selected)
     panels = read_panels(args.results_root, repro, selected, windows, features)
     plots = {
+        "typical-window-spatial.svg": scatter("Phân bố theo tọa độ • Cửa sổ điển hình",
+                                              selected[0], features[selected[0]], panels[selected[0]], spatial=True),
+        "difficult-window-spatial.svg": scatter("Phân bố theo tọa độ • Cửa sổ khó",
+                                                selected[1], features[selected[1]], panels[selected[1]], spatial=True),
         "typical-window.svg": scatter("Cửa sổ điển hình có đủ bốn kết quả", selected[0], features[selected[0]], panels[selected[0]]),
         "difficult-window.svg": scatter("Cửa sổ khó: các phương pháp không đồng thuận", selected[1], features[selected[1]], panels[selected[1]]),
         "success-by-period.svg": comparison(repro, ext),
