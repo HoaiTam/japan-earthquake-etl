@@ -1,6 +1,6 @@
 ---
 task_id: "EVAL-02"
-status: "Backlog"
+status: "Done"
 week: 11
 block: "H - Experiment"
 workstream: "Model comparison"
@@ -22,12 +22,12 @@ Ngày 2 của kế hoạch tuần cuối. Dùng [EXP-04](../../evidence/EXP-04_O
 
 ## Đầu ra và tiêu chí Done
 
-- [ ] Bảng có đủ 8 dòng (Window, DBSCAN, HDBSCAN Global, Adaptive × hai tập); mỗi dòng có thành công/tổng cửa sổ, tỷ lệ nhiễu, Jaccard stability và thời gian chạy (giây). Dẫn nguồn từng tập, ghi mẫu số, giữ N/A khi không áp dụng.
-- [ ] Giải thích ít nhất một đánh đổi giữa độ phủ, độ ổn định và thời gian. Không gọi tỷ lệ thành công là accuracy; không suy ra tăng tốc từ hai lần đo khác máy hoặc khác workload.
+- [x] Bảng có đủ 8 dòng (Window, DBSCAN, HDBSCAN Global, Adaptive × hai tập); mỗi dòng có thành công/tổng cửa sổ, tỷ lệ nhiễu, Jaccard stability và thời gian chạy (giây). Dẫn nguồn từng tập, ghi mẫu số, giữ N/A khi không áp dụng.
+- [x] Giải thích đánh đổi giữa độ phủ, độ ổn định và thời gian. Không gọi tỷ lệ thành công là accuracy; không suy ra tăng tốc từ hai lần đo khác môi trường hoặc khác workload.
 
 ## Theo dõi
 
-- **Trạng thái:** Backlog
+- **Trạng thái:** Done
 - **Assignee:** HoaiTam
 - **Reviewer:** unassigned
-- **Evidence / PR:** Chưa thực hiện.
+- **Evidence / PR:** [Bảng so sánh chính thức và đối soát 8 dòng](../../evidence/EVAL-02_OFFICIAL_METHOD_COMPARISON.md). Không fit lại; reviewer độc lập chưa được chỉ định.
