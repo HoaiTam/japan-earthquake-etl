@@ -1,6 +1,6 @@
 ---
 task_id: "EVAL-04"
-status: "Backlog"
+status: "Done"
 week: 11
 block: "H - Experiment"
 workstream: "Experiment figures"
@@ -22,12 +22,12 @@ Ngày 4 của kế hoạch tuần cuối. Đọc membership và summary đã lư
 
 ## Đầu ra và tiêu chí Done
 
-- [ ] Hai hình, mỗi hình gồm bốn ô cho cùng một cửa sổ. Giữ nguyên ứng viên, trục, đơn vị và chú giải; phân biệt trận chính, ứng viên dư chấn, điểm nền/nhiễu. Ghi trạng thái thất bại nếu có thay vì bỏ ô.
-- [ ] Thêm một biểu đồ so tỷ lệ cửa sổ thành công giữa hai tập từ EVAL-02. Ghi dataset/run ID, ID cửa sổ và cách tạo lại hình từ kết quả đã lưu. Không dùng hình pilot hay loss curve giả thay kết quả phân cụm.
+- [x] Hai hình, mỗi hình gồm bốn ô trên cùng 58 ứng viên, trục, đơn vị và chú giải. Ca khó giữ ô DBSCAN và Adaptive thất bại, kèm nguyên nhân.
+- [x] Biểu đồ thành công giữa hai tập khớp EVAL-02. Báo cáo có dataset/run ID, ID cửa sổ và lệnh tạo lại từ artifact chính thức đã lưu. Không dùng pilot hoặc loss curve.
 
 ## Theo dõi
 
-- **Trạng thái:** Backlog
+- **Trạng thái:** Done
 - **Assignee:** HoaiTam
 - **Reviewer:** unassigned
-- **Evidence / PR:** Chưa thực hiện.
+- **Evidence / PR:** [Ba hình, truy xuất nguồn và lệnh tái tạo](../../evidence/EVAL-04_OFFICIAL_FIGURES.md). Reviewer độc lập chưa được chỉ định.
