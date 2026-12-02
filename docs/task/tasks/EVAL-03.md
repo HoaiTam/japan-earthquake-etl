@@ -1,6 +1,6 @@
 ---
 task_id: "EVAL-03"
-status: "Backlog"
+status: "Done"
 week: 11
 block: "H - Experiment"
 workstream: "Paper comparison"
@@ -22,12 +22,12 @@ Ngày 3 của kế hoạch tuần cuối. Đối chiếu REPRODUCTION với [Chu
 
 ## Đầu ra và tiêu chí Done
 
-- [ ] Lập bảng ‘Bài báo / Đồ án / Ảnh hưởng đến so sánh’: thời kỳ, vùng, độ sâu và độ lớn trận chính, ngưỡng đầy đủ Mc, cửa sổ và định nghĩa đếm ứng viên POST.
-- [ ] Nếu khớp được sự kiện và điều kiện, so số ứng viên dư chấn trên cùng trận chính, dẫn hình/bảng/trang của bài và phiên bản kết quả nhóm. Nếu không, chỉ so định tính, nêu rõ điều kiện không khớp; không suy ra F1 từ số đếm tổng.
+- [x] Lập bảng ‘Bài báo / Đồ án / Ảnh hưởng đến so sánh’: thời kỳ, vùng, độ sâu và độ lớn trận chính, ngưỡng đầy đủ Mc, cửa sổ và định nghĩa đếm ứng viên POST.
+- [x] Ghép 65/80 dòng phụ lục với trận chính của REPRODUCTION, có ví dụ Miyagi-Oki từ Hình S3. Không có điều kiện đồng nhất để so trực tiếp số dư chấn của các lượt đã lưu; báo cáo chỉ đối chiếu định tính, không suy ra F1.
 
 ## Theo dõi
 
-- **Trạng thái:** Backlog
+- **Trạng thái:** Done
 - **Assignee:** HoaiTam
 - **Reviewer:** unassigned
-- **Evidence / PR:** Chưa thực hiện.
+- **Evidence / PR:** [Bảng đối chiếu bài báo, kiểm tra ghép và giới hạn](../../evidence/EVAL-03_PAPER_COMPARISON.md). Không fit lại; reviewer độc lập chưa được chỉ định.
