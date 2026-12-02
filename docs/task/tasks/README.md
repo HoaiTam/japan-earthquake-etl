@@ -23,7 +23,7 @@ và `make check` để phát hiện trạng thái bị lệch khi tích hợp c�
 ## Tổng quan
 
 **EVAL-04 Done:** [Hình phân cụm và biểu đồ theo thời kỳ](../../evidence/EVAL-04_OFFICIAL_FIGURES.md)
-dùng kết quả chính thức đã ghim, không fit lại. Toàn danh mục có
+dùng góc nhìn tọa độ 2×2 cho slide chính, giữ hình thời gian bổ sung; không fit lại. Toàn danh mục có
 83 Done, 1 In Progress và 2 Backlog; EVAL-05 còn Backlog.
 
 **EVAL-03 Done:** [Đối chiếu với Chu & Beroza (2022)](../../evidence/EVAL-03_PAPER_COMPARISON.md)
