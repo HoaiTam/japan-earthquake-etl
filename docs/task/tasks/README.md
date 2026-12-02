@@ -22,7 +22,11 @@ và `make check` để phát hiện trạng thái bị lệch khi tích hợp c�
 
 ## Tổng quan
 
-**01/12 — Tuần cuối:** HoaiTam nhận [5 task đánh giá](#đánh-giá-tuần-cuối), 15h trong 5 ngày. Cả 5 ở Backlog; toàn danh mục có 79 Done, 1 In Progress và 6 Backlog.
+**02/12 — EVAL-01 Done:** [Bảng dữ liệu và đối chiếu nhãn](../../evidence/EVAL-01_DATASET_AND_REFERENCE_LABELS.md)
+đã chốt hai tập chính thức; không đủ nhãn độc lập để tính Precision/Recall/F1.
+Toàn danh mục có 80 Done, 1 In Progress và 5 Backlog. Bốn task đánh giá còn lại vẫn ở Backlog.
+
+**01/12 — Tuần cuối:** HoaiTam nhận [5 task đánh giá](#đánh-giá-tuần-cuối), 15h trong 5 ngày.
 
 **25/11 — MLQ-01 Done:** [Receipt E2E](../../evidence/MLQ-01_E2E_20261125.json)
 `PASSED` với 4 trace REPRODUCTION và 1 EXTENSION WINDOW; checksum lỗi không
@@ -432,7 +436,7 @@ HoaiTam thực hiện theo thứ tự ngày 1–5. Đây là phần tổng hợp
 
 | Task | Tuần | Workstream | Scope | Priority | Effort | Trạng thái |
 |---|---:|---|---|---|---:|---|
-| [EVAL-01](./EVAL-01.md) - Chốt bảng dữ liệu và kiểm tra nhãn tham chiếu | 11 | Dataset & labels | Core | P1 | 2h | Backlog |
+| [EVAL-01](./EVAL-01.md) - Chốt bảng dữ liệu và kiểm tra nhãn tham chiếu | 11 | Dataset & labels | Core | P1 | 2h | Done |
 | [EVAL-02](./EVAL-02.md) - So sánh bốn phương pháp trên hai tập chính thức | 11 | Model comparison | Core | P1 | 3h | Backlog |
 | [EVAL-03](./EVAL-03.md) - Đối chiếu kết quả với Chu & Beroza (2022) | 11 | Paper comparison | Core | P1 | 3h | Backlog |
 | [EVAL-04](./EVAL-04.md) - Trực quan hóa cụm và kết quả ngoài kỳ | 11 | Experiment figures | Core | P1 | 3h | Backlog |
