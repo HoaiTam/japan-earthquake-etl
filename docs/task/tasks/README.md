@@ -22,9 +22,13 @@ và `make check` để phát hiện trạng thái bị lệch khi tích hợp c�
 
 ## Tổng quan
 
+**EVAL-05 Done:** [Báo cáo tổng kết thực nghiệm](../../evidence/EVAL-05_FINAL_EVALUATION.md)
+khép lại EVAL-01–05; ghi N/A cho các chỉ số cần nhãn độc lập và tách riêng
+benchmark định dạng tùy chọn chưa chạy. Toàn danh mục có 84 Done, 1 In Progress
+và 1 Backlog.
+
 **EVAL-04 Done:** [Hình phân cụm và biểu đồ theo thời kỳ](../../evidence/EVAL-04_OFFICIAL_FIGURES.md)
-dùng góc nhìn tọa độ 2×2 cho slide chính, giữ hình thời gian bổ sung; không fit lại. Toàn danh mục có
-83 Done, 1 In Progress và 2 Backlog; EVAL-05 còn Backlog.
+dùng góc nhìn tọa độ 2×2 cho slide chính, giữ hình thời gian bổ sung; không fit lại.
 
 **EVAL-03 Done:** [Đối chiếu với Chu & Beroza (2022)](../../evidence/EVAL-03_PAPER_COMPARISON.md)
 ghép 65/80 dòng trận chính trong phụ lục, không so count vì khác điều kiện đếm.
@@ -449,7 +453,7 @@ HoaiTam thực hiện theo thứ tự ngày 1–5. Đây là phần tổng hợp
 | [EVAL-02](./EVAL-02.md) - So sánh bốn phương pháp trên hai tập chính thức | 11 | Model comparison | Core | P1 | 3h | Done |
 | [EVAL-03](./EVAL-03.md) - Đối chiếu kết quả với Chu & Beroza (2022) | 11 | Paper comparison | Core | P1 | 3h | Done |
 | [EVAL-04](./EVAL-04.md) - Trực quan hóa cụm và kết quả ngoài kỳ | 11 | Experiment figures | Core | P1 | 3h | Done |
-| [EVAL-05](./EVAL-05.md) - Chốt ma trận nhầm lẫn, F1 và phần đo bổ sung | 11 | Final measurements | Core | P1 | 4h | Backlog |
+| [EVAL-05](./EVAL-05.md) - Chốt ma trận nhầm lẫn, F1 và phần đo bổ sung | 11 | Final measurements | Core | P1 | 4h | Done |
 
 ## I - ML Integration
 
