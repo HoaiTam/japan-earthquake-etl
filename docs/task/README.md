@@ -16,12 +16,14 @@ khối được giải thích tại [Các khối công việc sau Foundation](./
 Phân công lịch sử [tuần7 — pilot trên Colab](./WEEK_7_COLAB_PLAN.md),
 02–08/11/2026: HoaiTam khối1, rosy179 khối2, ThanhTris khối3;
 [setup đầy đủ](../runbooks/WEEK_7_COLAB_SETUP.md). Có4task COL mới/14h,
-backlog hiện **81task/416h**, Core73/Stretch8. Tuần7 budget54h là phần còn
+backlog lúc đó **81task/416h**, Core73/Stretch8. Tuần7 budget54h là phần còn
 làm và buffer, không phải tổng estimate lịch sử. Status chỉ đổi theo evidence.
 [Kế hoạch tuần 5](./WEEK_5_PARALLEL_PLAN.md), 19–25/10/2026, giữ làm lịch sử.
 [Kế hoạch tuần 4](./WEEK_4_PARALLEL_PLAN.md) và [nhóm mở đường](./WEEK_4_PREP_GROUP.md)
 giữ lại làm mốc lịch sử. [Kế hoạch tuần 3](./WEEK_3_PARALLEL_PLAN.md) giữ lại để đối chiếu
 handoff/evidence.
+
+**Tuần cuối (tuần 11):** [5 task đánh giá giao HoaiTam](./tasks/README.md#đánh-giá-tuần-cuối), 15h trong 5 ngày. Bắt đầu bằng bảng dữ liệu và kiểm tra nhãn; kết thúc bằng một mục báo cáo có bảng, hình và giới hạn so sánh.
 
 ## 1. Giả định lập kế hoạch
 
@@ -64,7 +66,7 @@ Nếu capacity thực tế khác 15 giờ/người/tuần, nhóm dùng trường
 | 7 | Pilot Colab và evaluation harness; official evaluation/extension giữ gate riêng | Ba khối chạy pilot, parity/report/reasons; chưa scientific conclusion từ PARTIAL | 30h task gắn tuần7 (16h cũ + COL14h); budget carryover54h tại kế hoạch mới |
 | 8 | ML report/E2E, release và Stretch | Report/import lineage, demo và release evidence; BI không chặn Core | 44h task đang gắn tuần 8, gồm BI-02 đã dời |
 
-Tổng effort hiện hành gồm Stretch là **416 giờ** = baseline **364h** + ORC-06/07 **16h** + DAT-02 **6h** + DAT-03 **16h** + COL-01..04 **14h**.
+Tổng effort hiện hành gồm Stretch là **431 giờ**: 416h ở mốc COL (baseline **364h** + ORC-06/07 **16h** + DAT-02 **6h** + DAT-03 **16h** + COL-01..04 **14h**) và **15h** EVAL-01..05 ngoài lịch 8 tuần.
 Các tổng402h và lịch phân bổ bên dưới là mốc trước khi thêm COL ngày29/10;
 hiện phần trong lịch8tuần là404h (416−12), không phải remaining effort.
 Baseline lịch sử còn **352 giờ task** trong 8 tuần sau pre-week; hiện tại

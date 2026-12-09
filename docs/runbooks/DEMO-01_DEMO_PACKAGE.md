@@ -34,9 +34,16 @@ Toàn bộ con số trình bày đều gắn với `run_id` / `publication_id` /
 Trình bày sáu shard baseline replay và hai shard adaptive của REPRODUCTION.
 Manifest v2 ghim SHA LF của [EXP-02 replay](../evidence/EXP-02_REPRODUCTION_REPLAY_FOR_EXP04.json),
 [EXP-03](../evidence/EXP-03_OFFICIAL_REPRODUCTION.md) và
-[EXP-04](../evidence/EXP-04_OFFICIAL_REPRODUCTION.md). EXP-04 đối chiếu hai
-upstream trên cùng dataset và 194 cửa sổ. Kết quả adaptive có 130/194 cửa sổ
-thành công, theo bảng EXP-04 chính thức. Hiển thị pilot riêng trong fallback.
+[EXP-04](../evidence/EXP-04_OFFICIAL_REPRODUCTION.md). Số liệu chính thức và 6 `run_id`
+baseline truy vết sang readback `MLI-04`/`MLQ-01` dùng lượt **replay**
+`EXP-02_REPRODUCTION_REPLAY_FOR_EXP04.json` (`exp_run_2e8155cf...`,
+`exp_run_7a659104...`, `exp_run_0d55ad02...`, `exp_run_8bb89b55...`,
+`exp_run_6dcc5de1...`, `exp_run_5a669d4f...`) cùng 2 shard adaptive của `EXP-03`
+(`exp_run_37d6d212...`, `exp_run_3082725c...`); báo cáo Windows
+[EXP-02_OFFICIAL_REPRODUCTION.md](../evidence/EXP-02_OFFICIAL_REPRODUCTION.md) (`#139`)
+chỉ giữ làm tham chiếu lịch sử (cùng count nhưng khác `run_id`/bytes, không dùng
+để truy vết bước readback). EXP-04 đối chiếu hai upstream trên cùng dataset và
+194 cửa sổ (adaptive đạt 130/194 cửa sổ thành công). Hiển thị pilot riêng trong fallback.
 
 ### Bằng chứng official đã ghim trong `demo_package_manifest_v2.json`
 
@@ -59,7 +66,7 @@ Việc đóng `DEMO-01` sang `Done` còn chờ chạy thử walkthrough 15–20 
 | 2 | 3 phút | Thu thập hai nguồn (USGS + JMA) và Bronze bất biến (`manifest.json`, `SHA-256`, không sửa payload sau ghi) | [QA-01 JSON](../evidence/QA-01_CURRENT_MONTH_20261023.json), [ORC-07 evidence](../evidence/ORC-07.md) |
 | 3 | 3 phút | Silver chuẩn hóa/revision/linking (`JMA + USGS`), Gold **6 bảng Iceberg** + Trino verification trước `Published` | [GLD-04 SQL](../evidence/GLD-04-verification.sql), [gold_aggregate_verification_queries.sql](../../sql/gold/gold_aggregate_verification_queries.sql) |
 | 4 | 3 phút | Rerun, idempotency, backfill & recovery theo tầng (`QA-02/03/04`): giữ nguyên lease/journal khi fail, không `docker compose down -v` | [QA-02 runtime](../evidence/QA-02_RUNTIME_ACCEPTANCE.md), [QA-03 runtime](../evidence/QA-03_RUNTIME_ACCEPTANCE.md), [QA-04 runtime](../evidence/QA-04_RUNTIME_ACCEPTANCE.md) |
-| 5 | 4 phút | ML Pipeline: pin Gold snapshot → `mainshock_window` + 4-D feature (`MLD-05`/`MLI-02`) → `WINDOW`/`DBSCAN`/`HDBSCAN_GLOBAL`/`HDBSCAN_ADAPTIVE` + giải quyết đa chuỗi (`AMBIGUOUS`) | [MLD-05](../evidence/MLD-05_RUNTIME_ACCEPTANCE.md), [EXP-02 official](../evidence/EXP-02_OFFICIAL_REPRODUCTION.md), [EXP-03 official](../evidence/EXP-03_OFFICIAL_REPRODUCTION.md) |
+| 5 | 4 phút | ML Pipeline: pin Gold snapshot → `mainshock_window` + 4-D feature (`MLD-05`/`MLI-02`) → `WINDOW`/`DBSCAN`/`HDBSCAN_GLOBAL`/`HDBSCAN_ADAPTIVE` + giải quyết đa chuỗi (`AMBIGUOUS`); số liệu và 6 `run_id` baseline chính thức dùng lượt **replay** khớp readback `MLI-04` | [MLD-05](../evidence/MLD-05_RUNTIME_ACCEPTANCE.md), [EXP-02 replay](../evidence/EXP-02_REPRODUCTION_REPLAY_FOR_EXP04.json), [EXP-03 official](../evidence/EXP-03_OFFICIAL_REPRODUCTION.md) *(tham chiếu Windows lịch sử `#139`, không dùng `run_id` để truy vết readback: [EXP-02 Windows](../evidence/EXP-02_OFFICIAL_REPRODUCTION.md))* |
 | 6 | 3 phút | Đánh giá khoa học (`DBCV`, noise, Omori `p`, `Jaccard`/`ARI`, denominator integrity), **Báo cáo tĩnh official (`MLI-04`)**, **Receipt E2E (`MLQ-01`)** và **7 ML Trino SQL checks** (không phụ thuộc Power BI) | [EXP-04 official](../evidence/EXP-04_OFFICIAL_REPRODUCTION.md), [MLI-04 official report](../evidence/MLI-04_OFFICIAL_READBACK_20261124.md), [MLQ-01 E2E receipt](../evidence/MLQ-01_E2E_20261125.json), [ml_verification_queries.sql](../../sql/ml/ml_verification_queries.sql) |
 | 7 | 2 phút | *(Nếu còn thời gian / Stretch)*: Power BI Desktop Import đọc qua Trino `publication_status` đã ghim + Hỏi đáp giới hạn | [DEMO_FLOWS.md](../DEMO_FLOWS.md), [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) |
 
@@ -140,7 +147,7 @@ Giữ `scientific_approval=false`.
 ### B. Checklist vận hành nhanh
 
 - [ ] **24 giờ trước demo:** Chạy `python -B scripts/demo-preflight.py` và `python -m unittest tests/test_demo_preflight.py -v` đạt 100%.
-- [ ] **1 giờ trước demo:** Mở sẵn các tài liệu official đã ghim trong repo ([EXP-04_OFFICIAL_REPRODUCTION.md](../evidence/EXP-04_OFFICIAL_REPRODUCTION.md), [MLI-04_OFFICIAL_READBACK_20261124.md](../evidence/MLI-04_OFFICIAL_READBACK_20261124.md), [MLQ-01_E2E_20261125.json](../evidence/MLQ-01_E2E_20261125.json), [ml_verification_queries.sql](../../sql/ml/ml_verification_queries.sql), [GLD-04-verification.sql](../evidence/GLD-04-verification.sql)) ở tab riêng để chuyển nhanh khi cần. Các báo cáo pilot (`EXP-04_PILOT_EVALUATION.md`, `MLI-04_STATIC_REPORT.md`, nhãn `DEVELOPMENT_ONLY`) chỉ để trong nhánh fallback/tập offline có ghi rõ nhãn, không mở thay số liệu official.
+- [ ] **1 giờ trước demo:** Mở sẵn các tài liệu official đã ghim trong repo ([EXP-02_REPRODUCTION_REPLAY_FOR_EXP04.json](../evidence/EXP-02_REPRODUCTION_REPLAY_FOR_EXP04.json), [EXP-03_OFFICIAL_REPRODUCTION.md](../evidence/EXP-03_OFFICIAL_REPRODUCTION.md), [EXP-04_OFFICIAL_REPRODUCTION.md](../evidence/EXP-04_OFFICIAL_REPRODUCTION.md), [MLI-04_OFFICIAL_READBACK_20261124.md](../evidence/MLI-04_OFFICIAL_READBACK_20261124.md), [MLQ-01_E2E_20261125.json](../evidence/MLQ-01_E2E_20261125.json), [ml_verification_queries.sql](../../sql/ml/ml_verification_queries.sql), [GLD-04-verification.sql](../evidence/GLD-04-verification.sql)) ở tab riêng để chuyển nhanh khi cần. Không dùng `run_id` của bản Windows lịch sử (`EXP-02_OFFICIAL_REPRODUCTION.md`) để truy vết readback `MLI-04`; các báo cáo pilot (`EXP-04_PILOT_EVALUATION.md`, `MLI-04_STATIC_REPORT.md`, nhãn `DEVELOPMENT_ONLY`) chỉ để trong nhánh fallback/tập offline có ghi rõ nhãn, không mở thay số liệu official.
 - [ ] **5 phút trước demo:** Đảm bảo không mở file `.env`, private log chứa credential hoặc key cá nhân trên màn hình chia sẻ; không bật/trigger DAG backfill dài.
 
 ---
