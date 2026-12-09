@@ -11,38 +11,50 @@ trộn report pilot `DEVELOPMENT_ONLY` với buổi diễn tập official.
 
 ### 1. Tập offline (`PREPARED_PENDING_OFFICIAL_GATES` — dùng pilot)
 
-1. Checkout đúng commit chuẩn bị (hiện là nhánh
-   [PR #143](https://github.com/HoaiTam/japan-earthquake-etl/pull/143) có manifest v2)
-   và ghi `git rev-parse HEAD` vào biên bản.
-2. Chạy preflight, unit tests và dựng report pilot gắn nhãn `DEVELOPMENT_ONLY`
-   trong `staging/demo-02/` (thuộc Git ignore):
+1. Checkout đúng commit chuẩn bị và ghi `git rev-parse HEAD` vào biên bản.
+2. Chỉ định rõ `--manifest config/demo/demo_package_manifest_v1.json` (không chạy
+   mặc định để tránh lấy manifest v2 `PASS_OFFICIAL_READY` đi kèm báo cáo pilot),
+   lưu riêng `staging/demo-02/preflight-pilot.json`, chạy unit tests và dựng
+   report pilot gắn nhãn `DEVELOPMENT_ONLY` trong `staging/demo-02/` (thuộc Git ignore):
 
 ~~~bash
 mkdir -p staging/demo-02
-python -B scripts/demo-preflight.py --json > staging/demo-02/preflight.json
+python -B scripts/demo-preflight.py --manifest config/demo/demo_package_manifest_v1.json --output-report staging/demo-02/preflight-pilot.json --json
 python -B -m unittest tests.test_demo_preflight
 python -B scripts/generate-experiment-report.py --mode development --input-json docs/evidence/EXP-04_PILOT_EVALUATION.json --output-md staging/demo-02/MLI-04_DEVELOPMENT_ONLY.md
 ~~~
 
-3. Nếu dùng receipt DAT-03 cá nhân, chạy lại preflight với `--local-receipt`
-   và `--expected-receipt-sha256` theo runbook DEMO-01. Để kiểm lại bytes của
-   kit trên đĩa, chạy verifier theo [hướng dẫn DAT-03](./DAT-03_OFFICIAL_RESEARCH_HANDOFF.md).
+   Bắt buộc xác nhận `preflight-pilot.json` có
+   `overall_status="PREPARED_PENDING_OFFICIAL_GATES"` và
+   `official_release_ready=false`; **nếu trạng thái không khớp, dừng ngay trước
+   khi dùng báo cáo pilot**.
+3. Nếu dùng receipt DAT-03 cá nhân khi tập offline, giữ nguyên
+   `--manifest config/demo/demo_package_manifest_v1.json` và lưu vào
+   `staging/demo-02/preflight-pilot.json` kèm `--local-receipt` và
+   `--expected-receipt-sha256` theo runbook DEMO-01 (vẫn phải ra
+   `PREPARED_PENDING_OFFICIAL_GATES` và `official_release_ready=false`). Để kiểm
+   lại bytes của kit trên đĩa, chạy verifier theo
+   [hướng dẫn DAT-03](./DAT-03_OFFICIAL_RESEARCH_HANDOFF.md).
 
 ### 2. Diễn tập official (`PASS_OFFICIAL_READY` — sau khi chốt `#150` và `#143`)
 
 1. Checkout đúng commit đã chốt đủ `#150` (`MLQ-01`) và `#143` (`DEMO-01`), ghi
-   `git rev-parse HEAD` vào biên bản và xác nhận `demo-preflight.py --json` trả
-   `overall_status=PASS_OFFICIAL_READY`, `official_release_ready=true`,
-   `pending_official_gates=[]`.
+   `git rev-parse HEAD` vào biên bản. Chỉ định rõ
+   `--manifest config/demo/demo_package_manifest_v2.json` và lưu riêng
+   `staging/demo-02/preflight-official.json` (kể cả khi chạy kèm
+   `--local-receipt`); bắt buộc xác nhận `overall_status="PASS_OFFICIAL_READY"`,
+   `official_release_ready=true` và `pending_official_gates=[]`. **Nếu trạng thái
+   không khớp, dừng ngay trước khi mở hoặc dùng báo cáo official.**
 2. Mở trực tiếp [báo cáo official MLI-04 đã ghim trên main](../evidence/MLI-04_OFFICIAL_READBACK_20261124.md)
-   cùng receipt E2E `MLQ-01` đúng pin trong `demo_package_manifest_v2.json`. Nếu
-   cần render lại bản kiểm chứng vào `staging/demo-02/` theo đúng SHA-256 LF của
+   cùng [receipt E2E MLQ-01](../evidence/MLQ-01_E2E_20261125.json) đúng pin trong
+   `demo_package_manifest_v2.json`. Nếu cần render lại bản kiểm chứng vào
+   `staging/demo-02/` theo đúng SHA-256 LF của
    [evidence JSON MLI-04](../evidence/MLI-04_OFFICIAL_READBACK_20261124.json)
    (quy trình trong [runbook MLI-04](./MLI-04_OFFICIAL_READBACK.md)):
 
 ~~~bash
 mkdir -p staging/demo-02
-python -B scripts/demo-preflight.py --json > staging/demo-02/preflight.json
+python -B scripts/demo-preflight.py --manifest config/demo/demo_package_manifest_v2.json --output-report staging/demo-02/preflight-official.json --json
 python -B scripts/generate-experiment-report.py --mode official --input-json docs/evidence/MLI-04_OFFICIAL_READBACK_20261124.json --evidence-sha256 d2d1ed3082cbcdc2b1c835a7ad315ca7d85f608d0fc32dab0aaee97efe6ef175 --output-md staging/demo-02/MLI-04_OFFICIAL_READBACK.md
 ~~~
 

@@ -3,8 +3,11 @@
 Sao chép mẫu này vào `staging/demo-02/rehearsal-record.md` trên máy demo.
 Dùng [runbook](./DEMO-02_REHEARSAL.md) để chuẩn bị, chạy và kiểm các cổng.
 Ghi `NOT_RUN` cho phần chưa thực hiện. Chỉ ghi `PASS` khi có kết quả quan sát
-và bằng chứng tương ứng. Giữ `PREPARED_PENDING_OFFICIAL_GATES` khi tập với
-report pilot hoặc evidence replay.
+và bằng chứng tương ứng. Nhánh tập offline dùng `preflight-pilot.json`
+(`demo_package_manifest_v1.json`, giữ `PREPARED_PENDING_OFFICIAL_GATES`,
+`official_release_ready=false`); buổi diễn tập official dùng
+`preflight-official.json` (`demo_package_manifest_v2.json`,
+`PASS_OFFICIAL_READY`, `official_release_ready=true`).
 
 ## Phiên diễn tập
 
