@@ -34,25 +34,31 @@ Toàn bộ con số trình bày đều gắn với `run_id` / `publication_id` /
 Trình bày sáu shard baseline replay và hai shard adaptive của REPRODUCTION.
 Manifest v2 ghim SHA LF của [EXP-02 replay](../evidence/EXP-02_REPRODUCTION_REPLAY_FOR_EXP04.json),
 [EXP-03](../evidence/EXP-03_OFFICIAL_REPRODUCTION.md) và
-[EXP-04](../evidence/EXP-04_OFFICIAL_REPRODUCTION.md). Số liệu chính thức và 6 `run_id`
-baseline truy vết sang readback `MLI-04`/`MLQ-01` dùng lượt **replay**
-`EXP-02_REPRODUCTION_REPLAY_FOR_EXP04.json` (`exp_run_2e8155cf...`,
-`exp_run_7a659104...`, `exp_run_0d55ad02...`, `exp_run_8bb89b55...`,
-`exp_run_6dcc5de1...`, `exp_run_5a669d4f...`) cùng 2 shard adaptive của `EXP-03`
-(`exp_run_37d6d212...`, `exp_run_3082725c...`); báo cáo Windows
+[EXP-04](../evidence/EXP-04_OFFICIAL_REPRODUCTION.md). [Readback MLI-04](../evidence/MLI-04_OFFICIAL_READBACK_20261124.json)
+([báo cáo](../evidence/MLI-04_OFFICIAL_READBACK_20261124.md)) bao phủ đủ **8 shard
+`REPRODUCTION`**, gồm **6 baseline replay** từ `EXP-02_REPRODUCTION_REPLAY_FOR_EXP04.json`
+(`exp_run_2e8155cf...`, `exp_run_7a659104...`, `exp_run_0d55ad02...`,
+`exp_run_8bb89b55...`, `exp_run_6dcc5de1...`, `exp_run_5a669d4f...`) và **2 shard
+adaptive** của `EXP-03` (`exp_run_37d6d212...`, `exp_run_3082725c...`). Riêng
+[receipt MLQ-01](../evidence/MLQ-01_E2E_20261125.json) ([báo cáo E2E](../evidence/MLQ-01_E2E_20261125.md))
+kiểm **4 trace `REPRODUCTION` đại diện** trên `shard_00000` (**3 baseline replay**
+`exp_run_2e8155cf...`, `exp_run_0d55ad02...`, `exp_run_6dcc5de1...` + **1 adaptive**
+`exp_run_37d6d212...`) và **1 trace `WINDOW EXTENSION`** riêng (`exp_run_46158cb7...`,
+`shard_00000` của `EXP-05`). Báo cáo Windows
 [EXP-02_OFFICIAL_REPRODUCTION.md](../evidence/EXP-02_OFFICIAL_REPRODUCTION.md) (`#139`)
 chỉ giữ làm tham chiếu lịch sử (cùng count nhưng khác `run_id`/bytes, không dùng
-để truy vết bước readback). EXP-04 đối chiếu hai upstream trên cùng dataset và
-194 cửa sổ (adaptive đạt 130/194 cửa sổ thành công). Hiển thị pilot riêng trong fallback.
+để truy vết bước readback `MLI-04` hay trace `MLQ-01`). EXP-04 đối chiếu hai upstream
+trên cùng dataset và 194 cửa sổ (adaptive đạt 130/194 cửa sổ thành công). Hiển thị
+pilot riêng trong fallback.
 
 ### Bằng chứng official đã ghim trong `demo_package_manifest_v2.json`
 
-Gói `DAT-03` đã hoàn tất export hai collection official, đối chiếu đủ 3/3 receipts trên PR #131 và đã được đánh dấu **Done** trên `main` qua PR #136 ([DAT-03_FINAL_ACCEPTANCE_20261116.md](../evidence/DAT-03_FINAL_ACCEPTANCE_20261116.md)); task [OPS-01](../task/tasks/OPS-01.md) cũng đã hợp nhất **Done** qua PR #137. Trên `main` (`f420981`), [MLI-03](../task/tasks/MLI-03.md) (`#149`), [MLI-04](../task/tasks/MLI-04.md) (`#144`, `VERIFIED` 8/8 shard `REPRODUCTION`) và [MLQ-01](../task/tasks/MLQ-01.md) (`#150`, `PASSED` 4 trace `REPRODUCTION` + 1 `EXTENSION WINDOW` `shard_00000` + negative checksum + 12 query ID rerun) đều đã **Done** và được ghim trực tiếp trong `demo_package_manifest_v2.json` (`PASS_OFFICIAL_READY`, `verified_runs=17`, `pending_gates=0`):
+Gói `DAT-03` đã hoàn tất export hai collection official, đối chiếu đủ 3/3 receipts trên PR #131 và đã được đánh dấu **Done** trên `main` qua PR #136 ([DAT-03_FINAL_ACCEPTANCE_20261116.md](../evidence/DAT-03_FINAL_ACCEPTANCE_20261116.md)); task [OPS-01](../task/tasks/OPS-01.md) cũng đã hợp nhất **Done** qua PR #137. Trên `main` (`fc2c37e`), [MLI-03](../task/tasks/MLI-03.md) (`#149`), [MLI-04](../task/tasks/MLI-04.md) (`#144`, `VERIFIED` đủ 8/8 shard `REPRODUCTION`: 6 baseline replay + 2 adaptive) và [MLQ-01](../task/tasks/MLQ-01.md) (`#150`, `PASSED` 4 trace `REPRODUCTION` đại diện: 3 baseline + 1 adaptive, cùng 1 trace `WINDOW EXTENSION` `shard_00000`, negative checksum và 12 query ID rerun) đều đã **Done** và được ghim trực tiếp trong `demo_package_manifest_v2.json` (`PASS_OFFICIAL_READY`, `verified_runs=17`, `pending_gates=0`):
 
 | Cổng official đã ghim | Bằng chứng chính thức | Kết quả đã xác minh |
 |---|---|---|
-| `MLI-04` official | [Báo cáo readback 8/8 shard](../evidence/MLI-04_OFFICIAL_READBACK_20261124.md) ([JSON](../evidence/MLI-04_OFFICIAL_READBACK_20261124.json)) | `VERIFIED` 8/8 shard `REPRODUCTION`, 36/36 truy vấn Trino trên exact snapshots |
-| `MLQ-01` | [Báo cáo E2E Gold → ML](../evidence/MLQ-01_E2E_20261125.md) ([Receipt E2E](../evidence/MLQ-01_E2E_20261125.json)) | `PASSED` 5 trace (4 `REPRODUCTION` + 1 `EXTENSION WINDOW` `shard_00000`), negative `IMP_CHECKSUM_MISMATCH`, 12 `query_id` rerun phân biệt |
+| `MLI-04` official | [Báo cáo readback 8/8 shard](../evidence/MLI-04_OFFICIAL_READBACK_20261124.md) ([JSON](../evidence/MLI-04_OFFICIAL_READBACK_20261124.json)) | `VERIFIED` đủ **8/8 shard `REPRODUCTION`** (**6 baseline replay + 2 adaptive**), 36/36 truy vấn Trino trên exact snapshots |
+| `MLQ-01` | [Báo cáo E2E Gold → ML](../evidence/MLQ-01_E2E_20261125.md) ([Receipt E2E](../evidence/MLQ-01_E2E_20261125.json)) | `PASSED` **5 trace E2E mẫu**: **4 `REPRODUCTION` đại diện** (**3 baseline replay + 1 adaptive** trên `shard_00000`) + **1 `WINDOW EXTENSION`** (`shard_00000`), negative `IMP_CHECKSUM_MISMATCH`, 12 `query_id` rerun phân biệt |
 
 Việc đóng `DEMO-01` sang `Done` còn chờ chạy thử walkthrough 15–20 phút dùng đúng report/receipt đã ghim và ít nhất một phương án dự phòng (`pilot` luôn giữ nhãn `DEVELOPMENT_ONLY`).
 
@@ -66,8 +72,8 @@ Việc đóng `DEMO-01` sang `Done` còn chờ chạy thử walkthrough 15–20 
 | 2 | 3 phút | Thu thập hai nguồn (USGS + JMA) và Bronze bất biến (`manifest.json`, `SHA-256`, không sửa payload sau ghi) | [QA-01 JSON](../evidence/QA-01_CURRENT_MONTH_20261023.json), [ORC-07 evidence](../evidence/ORC-07.md) |
 | 3 | 3 phút | Silver chuẩn hóa/revision/linking (`JMA + USGS`), Gold **6 bảng Iceberg** + Trino verification trước `Published` | [GLD-04 SQL](../evidence/GLD-04-verification.sql), [gold_aggregate_verification_queries.sql](../../sql/gold/gold_aggregate_verification_queries.sql) |
 | 4 | 3 phút | Rerun, idempotency, backfill & recovery theo tầng (`QA-02/03/04`): giữ nguyên lease/journal khi fail, không `docker compose down -v` | [QA-02 runtime](../evidence/QA-02_RUNTIME_ACCEPTANCE.md), [QA-03 runtime](../evidence/QA-03_RUNTIME_ACCEPTANCE.md), [QA-04 runtime](../evidence/QA-04_RUNTIME_ACCEPTANCE.md) |
-| 5 | 4 phút | ML Pipeline: pin Gold snapshot → `mainshock_window` + 4-D feature (`MLD-05`/`MLI-02`) → `WINDOW`/`DBSCAN`/`HDBSCAN_GLOBAL`/`HDBSCAN_ADAPTIVE` + giải quyết đa chuỗi (`AMBIGUOUS`); số liệu và 6 `run_id` baseline chính thức dùng lượt **replay** khớp readback `MLI-04` | [MLD-05](../evidence/MLD-05_RUNTIME_ACCEPTANCE.md), [EXP-02 replay](../evidence/EXP-02_REPRODUCTION_REPLAY_FOR_EXP04.json), [EXP-03 official](../evidence/EXP-03_OFFICIAL_REPRODUCTION.md) *(tham chiếu Windows lịch sử `#139`, không dùng `run_id` để truy vết readback: [EXP-02 Windows](../evidence/EXP-02_OFFICIAL_REPRODUCTION.md))* |
-| 6 | 3 phút | Đánh giá khoa học (`DBCV`, noise, Omori `p`, `Jaccard`/`ARI`, denominator integrity), **Báo cáo tĩnh official (`MLI-04`)**, **Receipt E2E (`MLQ-01`)** và **7 ML Trino SQL checks** (không phụ thuộc Power BI) | [EXP-04 official](../evidence/EXP-04_OFFICIAL_REPRODUCTION.md), [MLI-04 official report](../evidence/MLI-04_OFFICIAL_READBACK_20261124.md), [MLQ-01 E2E receipt](../evidence/MLQ-01_E2E_20261125.json), [ml_verification_queries.sql](../../sql/ml/ml_verification_queries.sql) |
+| 5 | 4 phút | ML Pipeline: pin Gold snapshot → `mainshock_window` + 4-D feature (`MLD-05`/`MLI-02`) → `WINDOW`/`DBSCAN`/`HDBSCAN_GLOBAL`/`HDBSCAN_ADAPTIVE` + giải quyết đa chuỗi (`AMBIGUOUS`); 6 `run_id` baseline **replay** + 2 `run_id` adaptive khớp đủ **8 shard** readback `MLI-04` | [MLD-05](../evidence/MLD-05_RUNTIME_ACCEPTANCE.md), [EXP-02 replay](../evidence/EXP-02_REPRODUCTION_REPLAY_FOR_EXP04.json), [EXP-03 official](../evidence/EXP-03_OFFICIAL_REPRODUCTION.md) *(tham chiếu Windows lịch sử `#139`, không dùng `run_id` để truy vết readback: [EXP-02 Windows](../evidence/EXP-02_OFFICIAL_REPRODUCTION.md))* |
+| 6 | 3 phút | Đánh giá khoa học (`DBCV`, noise, Omori `p`, `Jaccard`/`ARI`, denominator integrity), **Báo cáo tĩnh official `MLI-04`** (readback đủ **8/8 shard `REPRODUCTION`**: 6 baseline replay + 2 adaptive), **Receipt E2E `MLQ-01`** (**4 trace `REPRODUCTION` đại diện**: 3 baseline + 1 adaptive, cùng **1 trace `WINDOW EXTENSION`**) và **7 ML Trino SQL checks** (không phụ thuộc Power BI) | [EXP-04 official](../evidence/EXP-04_OFFICIAL_REPRODUCTION.md), [MLI-04 official report](../evidence/MLI-04_OFFICIAL_READBACK_20261124.md), [MLQ-01 E2E receipt](../evidence/MLQ-01_E2E_20261125.json), [ml_verification_queries.sql](../../sql/ml/ml_verification_queries.sql) |
 | 7 | 2 phút | *(Nếu còn thời gian / Stretch)*: Power BI Desktop Import đọc qua Trino `publication_status` đã ghim + Hỏi đáp giới hạn | [DEMO_FLOWS.md](../DEMO_FLOWS.md), [KNOWN_ISSUES.md](../KNOWN_ISSUES.md) |
 
 ---
