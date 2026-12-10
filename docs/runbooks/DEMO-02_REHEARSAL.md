@@ -7,66 +7,106 @@ giao Core theo [MVP Definition of Done](../specs/MVP_SCOPE_KPI_AND_DOD.md).
 ## Chạy trước trên máy trình bày
 
 Tách rõ hai chế độ chuẩn bị theo kết quả `overall_status` của preflight; **không**
-trộn report pilot `DEVELOPMENT_ONLY` với buổi diễn tập official.
+trộn report pilot `DEVELOPMENT_ONLY` với buổi diễn tập official. Mỗi lần chuẩn bị
+hoặc diễn tập phải tạo **một thư mục con mới chưa tồn tại** dưới `staging/demo-02/`
+(gắn với mốc phiên UTC hiện tại) và **tách riêng bước chạy preflight khỏi bước
+render/mở báo cáo**: chỉ dùng JSON vừa sinh của lần chạy hiện tại (`exit 0`);
+nếu preflight lỗi hoặc cờ trạng thái không khớp thì dừng ngay, tuyệt đối không
+render/mở báo cáo tiếp và không lấy JSON của phiên cũ làm chứng cứ.
 
 ### 1. Tập offline (`PREPARED_PENDING_OFFICIAL_GATES` — dùng pilot)
 
-1. Checkout đúng commit chuẩn bị và ghi `git rev-parse HEAD` vào biên bản.
-2. Chỉ định rõ `--manifest config/demo/demo_package_manifest_v1.json` (không chạy
-   mặc định để tránh lấy manifest v2 `PASS_OFFICIAL_READY` đi kèm báo cáo pilot),
-   lưu riêng `staging/demo-02/preflight-pilot.json`, chạy unit tests và dựng
-   report pilot gắn nhãn `DEVELOPMENT_ONLY` trong `staging/demo-02/` (thuộc Git ignore):
+1. Checkout đúng commit chuẩn bị và ghi `git rev-parse HEAD` vào biên bản của phiên mới.
+2. **Bước A — Chạy riêng cổng preflight v1 vào thư mục phiên mới** (dùng `mkdir`
+   không có `-p` trên thư mục phiên mới để không ghi đè hoặc đọc nhầm file cũ;
+   nếu kiểm kèm receipt DAT-03 cá nhân thì truyền luôn `--local-receipt <PATH>`
+   và `--expected-receipt-sha256 <SHA256>` ngay trong lệnh này):
 
 ~~~bash
+set -euo pipefail
 mkdir -p staging/demo-02
-python -B scripts/demo-preflight.py --manifest config/demo/demo_package_manifest_v1.json --output-report staging/demo-02/preflight-pilot.json --json
-python -B -m unittest tests.test_demo_preflight
-python -B scripts/generate-experiment-report.py --mode development --input-json docs/evidence/EXP-04_PILOT_EVALUATION.json --output-md staging/demo-02/MLI-04_DEVELOPMENT_ONLY.md
+RUN_DIR="staging/demo-02/pilot-$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir "$RUN_DIR"
+python -B scripts/demo-preflight.py \
+  --manifest config/demo/demo_package_manifest_v1.json \
+  --output-report "$RUN_DIR/preflight-pilot.json" \
+  --json
+python -B -c 'import json, pathlib, sys; d = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")); assert d.get("overall_status") == "PREPARED_PENDING_OFFICIAL_GATES" and d.get("official_release_ready") is False, d' "$RUN_DIR/preflight-pilot.json"
 ~~~
 
-   Bắt buộc xác nhận `preflight-pilot.json` có
-   `overall_status="PREPARED_PENDING_OFFICIAL_GATES"` và
-   `official_release_ready=false`; **nếu trạng thái không khớp, dừng ngay trước
-   khi dùng báo cáo pilot**.
-3. Nếu dùng receipt DAT-03 cá nhân khi tập offline, giữ nguyên
-   `--manifest config/demo/demo_package_manifest_v1.json` và lưu vào
-   `staging/demo-02/preflight-pilot.json` kèm `--local-receipt` và
-   `--expected-receipt-sha256` theo runbook DEMO-01 (vẫn phải ra
-   `PREPARED_PENDING_OFFICIAL_GATES` và `official_release_ready=false`). Để kiểm
-   lại bytes của kit trên đĩa, chạy verifier theo
+   Bắt buộc **lệnh preflight vừa chạy `exit 0`** và file mới
+   `"$RUN_DIR/preflight-pilot.json"` có
+   `overall_status="PREPARED_PENDING_OFFICIAL_GATES"`,
+   `official_release_ready=false` (kể cả khi truyền `--local-receipt`). **Nếu
+   lệnh lỗi hoặc trạng thái không khớp, dừng ngay tại Bước A: không chạy Bước B,
+   không mở/render báo cáo và không dùng JSON của phiên trước.** Để kiểm lại bytes
+   của kit trên đĩa, chạy verifier theo
    [hướng dẫn DAT-03](./DAT-03_OFFICIAL_RESEARCH_HANDOFF.md).
+3. **Bước B — Chỉ sau khi Bước A `exit 0` và JSON mới hợp lệ**, chạy unit tests
+   và dựng report pilot gắn nhãn `DEVELOPMENT_ONLY` vào đúng `"$RUN_DIR"`:
+
+~~~bash
+set -euo pipefail
+python -B -m unittest tests.test_demo_preflight
+python -B scripts/generate-experiment-report.py \
+  --mode development \
+  --input-json docs/evidence/EXP-04_PILOT_EVALUATION.json \
+  --output-md "$RUN_DIR/MLI-04_DEVELOPMENT_ONLY.md"
+~~~
 
 ### 2. Diễn tập official (`PASS_OFFICIAL_READY` — sau khi chốt `#150` và `#143`)
 
 1. Checkout đúng commit đã chốt đủ `#150` (`MLQ-01`) và `#143` (`DEMO-01`), ghi
-   `git rev-parse HEAD` vào biên bản. Chỉ định rõ
-   `--manifest config/demo/demo_package_manifest_v2.json` và lưu riêng
-   `staging/demo-02/preflight-official.json` (kể cả khi chạy kèm
-   `--local-receipt`); bắt buộc xác nhận `overall_status="PASS_OFFICIAL_READY"`,
-   `official_release_ready=true` và `pending_official_gates=[]`. **Nếu trạng thái
-   không khớp, dừng ngay trước khi mở hoặc dùng báo cáo official.**
-2. Mở trực tiếp [báo cáo official MLI-04 đã ghim trên main](../evidence/MLI-04_OFFICIAL_READBACK_20261124.md)
+   `git rev-parse HEAD` vào biên bản của phiên mới.
+2. **Bước A — Chạy riêng cổng preflight v2 vào thư mục phiên mới** (áp dụng cả
+   khi truyền thêm `--local-receipt <PATH>` và `--expected-receipt-sha256 <SHA256>`):
+
+~~~bash
+set -euo pipefail
+mkdir -p staging/demo-02
+RUN_DIR="staging/demo-02/official-$(date -u +%Y%m%dT%H%M%SZ)"
+mkdir "$RUN_DIR"
+python -B scripts/demo-preflight.py \
+  --manifest config/demo/demo_package_manifest_v2.json \
+  --output-report "$RUN_DIR/preflight-official.json" \
+  --json
+python -B -c 'import json, pathlib, sys; d = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")); assert d.get("overall_status") == "PASS_OFFICIAL_READY" and d.get("official_release_ready") is True and d.get("pending_official_gates") == [], d' "$RUN_DIR/preflight-official.json"
+~~~
+
+   Bắt buộc **lệnh vừa chạy `exit 0`** và file mới
+   `"$RUN_DIR/preflight-official.json"` có `overall_status="PASS_OFFICIAL_READY"`,
+   `official_release_ready=true` và `pending_official_gates=[]` (kể cả khi truyền
+   `--local-receipt`). **Nếu preflight trả mã lỗi khác 0 hoặc JSON mới không khớp,
+   dừng ngay tại Bước A: không mở báo cáo official, không chạy Bước B render và
+   không lấy JSON của thư mục phiên cũ làm chứng cứ.**
+3. **Bước B — Chỉ sau khi Bước A `exit 0` và JSON mới trong `"$RUN_DIR"` đạt
+   `PASS_OFFICIAL_READY`**, mở trực tiếp
+   [báo cáo official MLI-04 đã ghim trên main](../evidence/MLI-04_OFFICIAL_READBACK_20261124.md)
    cùng [receipt E2E MLQ-01](../evidence/MLQ-01_E2E_20261125.json) đúng pin trong
-   `demo_package_manifest_v2.json`. Nếu cần render lại bản kiểm chứng vào
-   `staging/demo-02/` theo đúng SHA-256 LF của
+   `demo_package_manifest_v2.json`. Nếu cần render lại bản kiểm chứng vào đúng
+   `"$RUN_DIR"` theo SHA-256 LF của
    [evidence JSON MLI-04](../evidence/MLI-04_OFFICIAL_READBACK_20261124.json)
    (quy trình trong [runbook MLI-04](./MLI-04_OFFICIAL_READBACK.md)):
 
 ~~~bash
-mkdir -p staging/demo-02
-python -B scripts/demo-preflight.py --manifest config/demo/demo_package_manifest_v2.json --output-report staging/demo-02/preflight-official.json --json
-python -B scripts/generate-experiment-report.py --mode official --input-json docs/evidence/MLI-04_OFFICIAL_READBACK_20261124.json --evidence-sha256 d2d1ed3082cbcdc2b1c835a7ad315ca7d85f608d0fc32dab0aaee97efe6ef175 --output-md staging/demo-02/MLI-04_OFFICIAL_READBACK.md
+set -euo pipefail
+python -B scripts/generate-experiment-report.py \
+  --mode official \
+  --input-json docs/evidence/MLI-04_OFFICIAL_READBACK_20261124.json \
+  --evidence-sha256 d2d1ed3082cbcdc2b1c835a7ad315ca7d85f608d0fc32dab0aaee97efe6ef175 \
+  --output-md "$RUN_DIR/MLI-04_OFFICIAL_READBACK.md"
 ~~~
 
 *(Lưu ý trên Windows với `core.autocrlf=true`: `generate-experiment-report.py`
 hash raw file bytes, nên nếu file checkout có CRLF, chuẩn hóa bản sao LF vào
-`staging/demo-02/MLI-04_OFFICIAL_READBACK_20261124.json` bằng Python binary
+`"$RUN_DIR/MLI-04_OFFICIAL_READBACK_20261124.json"` bằng Python binary
 `write_bytes(...replace(b"\r\n", b"\n"))` — không dùng `>` của PowerShell để
 tránh lệch UTF-16LE — rồi truyền bản sao LF đó vào `--input-json`.)*
 
-3. Khi đã có kết quả diễn tập ba người sau `#150`/`#143`, ghi commit, checksum,
-   thời lượng, người trình bày và kết quả chuyển fallback vào biên bản thật;
-   giữ nguyên `NOT_RUN` cho tới khi thực sự thực hiện.
+4. Khi đã có kết quả diễn tập ba người sau `#150`/`#143`, ghi commit, đường dẫn
+   và checksum JSON preflight của đúng phiên `"$RUN_DIR"`, thời lượng, người trình
+   bày và kết quả chuyển fallback vào biên bản thật; giữ nguyên `NOT_RUN` cho tới
+   khi thực sự thực hiện.
 
 ## Trình tự đề xuất cho ba vai
 
@@ -103,7 +143,9 @@ pipeline trong suốt buổi trình bày.
 | Walkthrough | [DEMO-01](../task/tasks/DEMO-01.md) hoàn tất các gate official. Ba người hoàn thành walkthrough 15–20 phút, kiểm fallback và chốt không còn blocker Core. |
 | Phát hành | HoaiTam xác nhận release candidate và tag đề xuất sau review. |
 
-Sao chép [mẫu biên bản](./DEMO-02_REHEARSAL_RECORD.md) vào staging trước buổi tập.
+Sao chép [mẫu biên bản](./DEMO-02_REHEARSAL_RECORD.md) vào thư mục phiên mới
+`"$RUN_DIR/rehearsal-record.md"` trước buổi tập (không ghi đè hoặc dùng lại
+thư mục/JSON preflight của phiên trước).
 Sau walkthrough, cập nhật thời lượng thực tế, người trình bày, checksum và
 evidence tương ứng. Tiếp tục ghi `NOT_RUN` ở các cổng chưa thực hiện.
 Preflight, tệp dự phòng, báo cáo official đã ghim (và report pilot `DEVELOPMENT_ONLY` riêng cho nhánh tập offline) dùng để chuẩn bị máy demo. Ghi quyết

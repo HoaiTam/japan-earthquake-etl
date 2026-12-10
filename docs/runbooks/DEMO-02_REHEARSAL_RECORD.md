@@ -1,13 +1,15 @@
 # DEMO-02 — Mẫu biên bản diễn tập
 
-Sao chép mẫu này vào `staging/demo-02/rehearsal-record.md` trên máy demo.
-Dùng [runbook](./DEMO-02_REHEARSAL.md) để chuẩn bị, chạy và kiểm các cổng.
+Sao chép mẫu này vào thư mục phiên mới `staging/demo-02/<session-id>/rehearsal-record.md`
+trên máy demo (mỗi phiên một thư mục riêng, không dùng lại JSON preflight của phiên cũ).
+Dùng [runbook](./DEMO-02_REHEARSAL.md) để chuẩn bị, chạy riêng cổng preflight
+(`exit 0` + kiểm JSON mới của đúng phiên) rồi mới mở/render báo cáo và kiểm các cổng.
 Ghi `NOT_RUN` cho phần chưa thực hiện. Chỉ ghi `PASS` khi có kết quả quan sát
-và bằng chứng tương ứng. Nhánh tập offline dùng `preflight-pilot.json`
-(`demo_package_manifest_v1.json`, giữ `PREPARED_PENDING_OFFICIAL_GATES`,
-`official_release_ready=false`); buổi diễn tập official dùng
-`preflight-official.json` (`demo_package_manifest_v2.json`,
-`PASS_OFFICIAL_READY`, `official_release_ready=true`).
+và bằng chứng tương ứng của phiên hiện tại. Nhánh tập offline dùng
+`"$RUN_DIR/preflight-pilot.json"` (`demo_package_manifest_v1.json`, giữ
+`PREPARED_PENDING_OFFICIAL_GATES`, `official_release_ready=false`); buổi diễn tập
+official dùng `"$RUN_DIR/preflight-official.json"` (`demo_package_manifest_v2.json`,
+`PASS_OFFICIAL_READY`, `official_release_ready=true`, `pending_official_gates=[]`).
 
 ## Phiên diễn tập
 
@@ -16,7 +18,7 @@ và bằng chứng tương ứng. Nhánh tập offline dùng `preflight-pilot.js
 | Ngày giờ, múi giờ và tổng thời lượng | Chưa ghi |
 | Commit demo và config version | Chưa ghi |
 | Manifest, SHA-256 và phạm vi | Chưa ghi |
-| Preflight JSON, SHA-256, `overall_status` | Chưa ghi |
+| Thư mục phiên, Preflight JSON mới, SHA-256, `overall_status` | Chưa ghi |
 | Người điều phối và người xác nhận | Chưa ghi |
 
 ## Walkthrough
