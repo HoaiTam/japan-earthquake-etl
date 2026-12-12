@@ -24,8 +24,8 @@ và `make check` để phát hiện trạng thái bị lệch khi tích hợp c�
 
 **EVAL-05 Done:** [Báo cáo tổng kết thực nghiệm](../../evidence/EVAL-05_FINAL_EVALUATION.md)
 khép lại EVAL-01–05; ghi N/A cho các chỉ số cần nhãn độc lập và tách riêng
-benchmark định dạng tùy chọn chưa chạy. Toàn danh mục có 84 Done, 1 In Progress
-và 1 Backlog.
+benchmark định dạng tùy chọn chưa chạy. Toàn danh mục (86 task) có 84 Done,
+2 In Progress và 0 Backlog.
 
 **EVAL-04 Done:** [Hình phân cụm và biểu đồ theo thời kỳ](../../evidence/EVAL-04_OFFICIAL_FIGURES.md)
 dùng góc nhìn tọa độ 2×2 cho slide chính, giữ hình thời gian bổ sung; không fit lại.
@@ -481,7 +481,7 @@ HoaiTam thực hiện theo thứ tự ngày 1–5. Đây là phần tổng hợp
 |---|---:|---|---|---|---:|---|
 | [DOC-01](./DOC-01.md) - Cập nhật tài liệu theo từng block | 5 | Documentation | Core | P0 | 4h | Done |
 | [DEMO-01](./DEMO-01.md) - Chuẩn bị dữ liệu và kịch bản demo | 8 | Demo | Core | P0 | 4h | In Progress |
-| [DEMO-02](./DEMO-02.md) - Rehearsal và tạo release candidate | 8 | Release | Core | P0 | 6h | Backlog |
+| [DEMO-02](./DEMO-02.md) - Rehearsal và tạo release candidate | 8 | Release | Core | P0 | 6h | In Progress |
 | [OPS-01](./OPS-01.md) - Smoke test backup và restore metadata | 6 | Backup and restore | Stretch | P2 | 4h | Done |
 | [QA-01](./QA-01.md) - Chạy E2E daily đa nguồn | 5 | E2E | Core | P0 | 5h | Done |
 | [QA-02](./QA-02.md) - Test rerun, duplicate và late revision | 5 | Idempotency | Core | P0 | 5h | Done |

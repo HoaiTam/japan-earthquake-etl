@@ -1,6 +1,6 @@
 ---
 task_id: "DEMO-02"
-status: "Backlog"
+status: "In Progress"
 week: 8
 block: "K - QA & Release"
 workstream: "Release"
@@ -16,7 +16,7 @@ dependencies: ["QA-01", "QA-02", "QA-04", "MLQ-01", "SEC-01", "DOC-01", "DEMO-01
 
 ## Giao việc hiện hành — 11/11/2026
 
-- **Owner:** HoaiTam; **status:** Backlog.
+- **Owner:** HoaiTam; **status:** In Progress.
 - **Làm phần gì / dùng để làm gì:** Rehearsal/release candidate.
 - **Bắt đầu độc lập:** Chuẩn bị checklist, phân vai và phương án demo offline.
 - **Đầu ra và điều kiện Done:** Sau hard dependencies: ba người rehearsal 15–20 phút, chốt blocker/known limits; tag/publish cần quyền riêng.
@@ -77,10 +77,10 @@ Có thể chuẩn bị interface, fixture, mock, test plan và tài liệu trư�
 
 ## Theo dõi
 
-- **Trạng thái:** Backlog
+- **Trạng thái:** In Progress
 - **Assignee:** HoaiTam
-- **Reviewer:** Chưa ghi lại
-- **Evidence / PR:** Chưa có
+- **Reviewer:** unassigned
+- **Evidence / PR:** [Runbook rehearsal và checklist release](../../runbooks/DEMO-02_REHEARSAL.md), [mẫu biên bản](../../runbooks/DEMO-02_REHEARSAL_RECORD.md), helper kiểm cổng preflight không dùng `assert` [verify-rehearsal-preflight.py](../../../scripts/verify-rehearsal-preflight.py), Draft [PR #151](https://github.com/HoaiTam/japan-earthquake-etl/pull/151). Đã đồng bộ `main` (`fc2c37e`, gồm `EVAL-01..05` với danh mục 86 task, [MLI-03](./MLI-03.md) `#149`, [MLI-04](./MLI-04.md) `#144` và [MLQ-01](./MLQ-01.md) `#150` `Done`), chốt lệnh `PYTHON_BIN="${PYTHON_BIN:-python3}"`, tách rõ hai đường tập offline (pin `--manifest config/demo/demo_package_manifest_v1.json` → `"$RUN_DIR/preflight-pilot.json"` `PREPARED_PENDING_OFFICIAL_GATES`, report pilot `DEVELOPMENT_ONLY`) vs diễn tập official (pin `--manifest config/demo/demo_package_manifest_v2.json` → `"$RUN_DIR/preflight-official.json"` `PASS_OFFICIAL_READY`, [report MLI-04](../../evidence/MLI-04_OFFICIAL_READBACK_20261124.md) render theo SHA + [receipt MLQ-01](../../evidence/MLQ-01_E2E_20261125.json)), bắt buộc mỗi phiên tạo thư mục con mới dưới `staging/demo-02/` và tách cổng preflight (`exit 0` + kiểm trạng thái qua `verify-rehearsal-preflight.py` dùng `raise SystemExit("Preflight status mismatch")` hoạt động cả dưới `PYTHONOPTIMIZE=1`) khỏi bước mở/render báo cáo, đồng thời trỏ các phương án fallback (Power BI/ODBC, Docker/Trino, Drive/Colab) trong diễn tập official về đúng report/receipt official đã ghim (chỉ dùng `MLI-04_STATIC_REPORT.md` nhãn `DEVELOPMENT_ONLY` khi tập offline). Đã bổ sung regression tự động trong [test_documentation.py](../../../tests/test_documentation.py) cho đủ các lớp lỗi trên thư mục mới với `PYTHONOPTIMIZE=1` (`v1→pilot` và `v2→official` đạt; `v1→official`, `v2→pilot` và manifest không tồn tại đều thoát khác `0` và không render report). Khi nhánh chưa có manifest v2 (chờ `#143` merge), các ca v2 trong CI chạy bằng payload tổng hợp; đường v2 thật mới chỉ kiểm cục bộ trên bản ghép thử `a45c233` + `a18d865`. Chưa diễn tập ba người; giữ `NOT_RUN` trong biên bản đến khi có kết quả thực tế. Nghiệm thu còn chờ chốt và merge [DEMO-01 — Chuẩn bị dữ liệu và kịch bản demo](./DEMO-01.md) (`#143`), đồng bộ lại chỉ mục từ `main` và diễn tập thật ba thành viên (`@HoaiTam`, `@ThanhTris`, `@rosy179`). [Review #151 (tách offline và official)](https://github.com/HoaiTam/japan-earthquake-etl/pull/151#issuecomment-7136800321), [Review #151 (fallback Power BI)](https://github.com/HoaiTam/japan-earthquake-etl/pull/151#issuecomment-7159892830), [Review #151 (đồng bộ 86 task và pin manifest từng chế độ)](https://github.com/HoaiTam/japan-earthquake-etl/pull/151#issuecomment-7505424888), [Review #151 (chặn tái dùng preflight JSON phiên cũ)](https://github.com/HoaiTam/japan-earthquake-etl/pull/151#issuecomment-7538061500), [Review #151 (kiểm trạng thái không dùng assert dưới PYTHONOPTIMIZE=1)](https://github.com/HoaiTam/japan-earthquake-etl/pull/151#issuecomment-7572603712).
 - **Kỹ năng phù hợp:** Release management, presentation
 
 ## Checklist bàn giao
