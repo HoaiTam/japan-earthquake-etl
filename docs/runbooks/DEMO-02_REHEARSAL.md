@@ -10,45 +10,61 @@ Tách rõ hai chế độ chuẩn bị theo kết quả `overall_status` của p
 trộn report pilot `DEVELOPMENT_ONLY` với buổi diễn tập official. Mỗi lần chuẩn bị
 hoặc diễn tập phải tạo **một thư mục con mới chưa tồn tại** dưới `staging/demo-02/`
 (gắn với mốc phiên UTC hiện tại) và **tách riêng bước chạy preflight khỏi bước
-render/mở báo cáo**: chỉ dùng JSON vừa sinh của lần chạy hiện tại (`exit 0`);
-nếu preflight lỗi hoặc cờ trạng thái không khớp thì dừng ngay, tuyệt đối không
-render/mở báo cáo tiếp và không lấy JSON của phiên cũ làm chứng cứ.
+render/mở báo cáo**: chỉ dùng JSON vừa sinh của lần chạy hiện tại (`exit 0`).
+Kiểm cờ trạng thái qua helper [verify-rehearsal-preflight.py](../../scripts/verify-rehearsal-preflight.py)
+dùng điều kiện tường minh `if not valid: raise SystemExit("Preflight status mismatch")`
+(tuyệt đối không dùng `assert`, để vẫn chặn đúng cả khi môi trường bật
+`PYTHONOPTIMIZE=1` / `python3 -O`). Nếu preflight lỗi hoặc truyền nhầm manifest
+khác chế độ (ví dụ đưa v1 vào official hoặc v2 vào pilot), bước kiểm trả mã khác `0`
+và dừng ngay tại Bước A: có thể giữ JSON `pending`/chẩn đoán của lần lỗi đó trong
+thư mục phiên lỗi để kiểm tra nhưng không ghi nhận `PASS`, không mở/render báo cáo
+ở Bước B và không lấy JSON của phiên cũ làm chứng cứ.
+
+Chốt lệnh Python trên máy demo qua `PYTHON_BIN="${PYTHON_BIN:-python3}"` (mặc định
+dùng `python3` trên Linux/macOS hoặc máy không có alias `python`; trên Windows chỉ
+có `python` trên `PATH`, hoặc `python3` chỉ là alias Microsoft Store không chạy được,
+thì đặt `export PYTHON_BIN=python` trước khi chạy).
 
 ### 1. Tập offline (`PREPARED_PENDING_OFFICIAL_GATES` — dùng pilot)
 
 1. Checkout đúng commit chuẩn bị và ghi `git rev-parse HEAD` vào biên bản của phiên mới.
 2. **Bước A — Chạy riêng cổng preflight v1 vào thư mục phiên mới** (dùng `mkdir`
    không có `-p` trên thư mục phiên mới để không ghi đè hoặc đọc nhầm file cũ;
-   nếu kiểm kèm receipt DAT-03 cá nhân thì truyền luôn `--local-receipt <PATH>`
-   và `--expected-receipt-sha256 <SHA256>` ngay trong lệnh này):
+   nếu kiểm kèm receipt DAT-03 cá nhân thì truyền thêm `--local-receipt <PATH>`
+   và `--expected-receipt-sha256 <SHA256>` vào `demo-preflight.py`, đồng thời thêm
+   `--require-local-receipt` vào `verify-rehearsal-preflight.py`):
 
 ~~~bash
 set -euo pipefail
+PYTHON_BIN="${PYTHON_BIN:-python3}"
 mkdir -p staging/demo-02
 RUN_DIR="staging/demo-02/pilot-$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir "$RUN_DIR"
-python -B scripts/demo-preflight.py \
+"$PYTHON_BIN" -B scripts/demo-preflight.py \
   --manifest config/demo/demo_package_manifest_v1.json \
   --output-report "$RUN_DIR/preflight-pilot.json" \
   --json
-python -B -c 'import json, pathlib, sys; d = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")); assert d.get("overall_status") == "PREPARED_PENDING_OFFICIAL_GATES" and d.get("official_release_ready") is False, d' "$RUN_DIR/preflight-pilot.json"
+"$PYTHON_BIN" -B scripts/verify-rehearsal-preflight.py \
+  --mode pilot \
+  --preflight-json "$RUN_DIR/preflight-pilot.json"
 ~~~
 
-   Bắt buộc **lệnh preflight vừa chạy `exit 0`** và file mới
-   `"$RUN_DIR/preflight-pilot.json"` có
+   Bắt buộc **cả hai lệnh ở Bước A vừa chạy `exit 0`** và file mới
+   `"$RUN_DIR/preflight-pilot.json"` đạt
    `overall_status="PREPARED_PENDING_OFFICIAL_GATES"`,
-   `official_release_ready=false` (kể cả khi truyền `--local-receipt`). **Nếu
-   lệnh lỗi hoặc trạng thái không khớp, dừng ngay tại Bước A: không chạy Bước B,
-   không mở/render báo cáo và không dùng JSON của phiên trước.** Để kiểm lại bytes
-   của kit trên đĩa, chạy verifier theo
-   [hướng dẫn DAT-03](./DAT-03_OFFICIAL_RESEARCH_HANDOFF.md).
-3. **Bước B — Chỉ sau khi Bước A `exit 0` và JSON mới hợp lệ**, chạy unit tests
-   và dựng report pilot gắn nhãn `DEVELOPMENT_ONLY` vào đúng `"$RUN_DIR"`:
+   `official_release_ready=false` (kể cả dưới `PYTHONOPTIMIZE=1` hoặc khi truyền
+   `--local-receipt`). **Nếu lệnh lỗi hoặc truyền nhầm manifest v2 khiến trạng thái
+   không khớp, dừng ngay tại Bước A: không chạy Bước B, không mở/render báo cáo và
+   không dùng JSON của phiên trước.** Để kiểm lại bytes của kit trên đĩa, chạy
+   verifier theo [hướng dẫn DAT-03](./DAT-03_OFFICIAL_RESEARCH_HANDOFF.md).
+3. **Bước B — Chỉ sau khi Bước A `exit 0` trong đúng `"$RUN_DIR"`**, chạy unit tests
+   và dựng report pilot gắn nhãn `DEVELOPMENT_ONLY` vào cùng `"$RUN_DIR"`:
 
 ~~~bash
 set -euo pipefail
-python -B -m unittest tests.test_demo_preflight
-python -B scripts/generate-experiment-report.py \
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+"$PYTHON_BIN" -B -m unittest tests.test_demo_preflight
+"$PYTHON_BIN" -B scripts/generate-experiment-report.py \
   --mode development \
   --input-json docs/evidence/EXP-04_PILOT_EVALUATION.json \
   --output-md "$RUN_DIR/MLI-04_DEVELOPMENT_ONLY.md"
@@ -58,29 +74,35 @@ python -B scripts/generate-experiment-report.py \
 
 1. Checkout đúng commit đã chốt đủ `#150` (`MLQ-01`) và `#143` (`DEMO-01`), ghi
    `git rev-parse HEAD` vào biên bản của phiên mới.
-2. **Bước A — Chạy riêng cổng preflight v2 vào thư mục phiên mới** (áp dụng cả
-   khi truyền thêm `--local-receipt <PATH>` và `--expected-receipt-sha256 <SHA256>`):
+2. **Bước A — Chạy riêng cổng preflight v2 vào thư mục phiên mới** (nếu truyền
+   thêm `--local-receipt <PATH>` và `--expected-receipt-sha256 <SHA256>` vào
+   `demo-preflight.py` thì thêm `--require-local-receipt` vào
+   `verify-rehearsal-preflight.py`):
 
 ~~~bash
 set -euo pipefail
+PYTHON_BIN="${PYTHON_BIN:-python3}"
 mkdir -p staging/demo-02
 RUN_DIR="staging/demo-02/official-$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir "$RUN_DIR"
-python -B scripts/demo-preflight.py \
+"$PYTHON_BIN" -B scripts/demo-preflight.py \
   --manifest config/demo/demo_package_manifest_v2.json \
   --output-report "$RUN_DIR/preflight-official.json" \
   --json
-python -B -c 'import json, pathlib, sys; d = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")); assert d.get("overall_status") == "PASS_OFFICIAL_READY" and d.get("official_release_ready") is True and d.get("pending_official_gates") == [], d' "$RUN_DIR/preflight-official.json"
+"$PYTHON_BIN" -B scripts/verify-rehearsal-preflight.py \
+  --mode official \
+  --preflight-json "$RUN_DIR/preflight-official.json"
 ~~~
 
-   Bắt buộc **lệnh vừa chạy `exit 0`** và file mới
+   Bắt buộc **cả hai lệnh ở Bước A vừa chạy `exit 0`** và file mới
    `"$RUN_DIR/preflight-official.json"` có `overall_status="PASS_OFFICIAL_READY"`,
-   `official_release_ready=true` và `pending_official_gates=[]` (kể cả khi truyền
-   `--local-receipt`). **Nếu preflight trả mã lỗi khác 0 hoặc JSON mới không khớp,
-   dừng ngay tại Bước A: không mở báo cáo official, không chạy Bước B render và
-   không lấy JSON của thư mục phiên cũ làm chứng cứ.**
-3. **Bước B — Chỉ sau khi Bước A `exit 0` và JSON mới trong `"$RUN_DIR"` đạt
-   `PASS_OFFICIAL_READY`**, mở trực tiếp
+   `official_release_ready=true` và `pending_official_gates=[]` (kể cả dưới
+   `PYTHONOPTIMIZE=1` hoặc khi truyền `--local-receipt`). **Nếu preflight lỗi hoặc
+   đọc nhầm manifest v1 trả `PREPARED_PENDING_OFFICIAL_GATES`, helper thoát mã khác
+   `0` và dừng ngay tại Bước A: giữ nguyên JSON chẩn đoán nhưng không ghi nhận
+   `PASS`, không mở báo cáo official, không chạy Bước B render và không lấy JSON
+   của thư mục phiên cũ làm chứng cứ.**
+3. **Bước B — Chỉ sau khi Bước A `exit 0` trong đúng `"$RUN_DIR"`**, mở trực tiếp
    [báo cáo official MLI-04 đã ghim trên main](../evidence/MLI-04_OFFICIAL_READBACK_20261124.md)
    cùng [receipt E2E MLQ-01](../evidence/MLQ-01_E2E_20261125.json) đúng pin trong
    `demo_package_manifest_v2.json`. Nếu cần render lại bản kiểm chứng vào đúng
@@ -90,7 +112,8 @@ python -B -c 'import json, pathlib, sys; d = json.loads(pathlib.Path(sys.argv[1]
 
 ~~~bash
 set -euo pipefail
-python -B scripts/generate-experiment-report.py \
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+"$PYTHON_BIN" -B scripts/generate-experiment-report.py \
   --mode official \
   --input-json docs/evidence/MLI-04_OFFICIAL_READBACK_20261124.json \
   --evidence-sha256 d2d1ed3082cbcdc2b1c835a7ad315ca7d85f608d0fc32dab0aaee97efe6ef175 \
